@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"/>
+<title>CarnetAuto</title>
+<meta name="theme-color" content="#0f172a"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="CarnetAuto"/>
+<link rel="apple-touch-icon" id="appleIcon"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg:       #0a0f1e;
+  --surface:  #111827;
+  --surface2: #1a2235;
+  --surface3: #232e42;
+  --border:   rgba(255,255,255,0.07);
+  --border2:  rgba(255,255,255,0.12);
+  --text:     #f1f5f9;
+  --text2:    #94a3b8;
+  --text3:    #475569;
+  --accent:   #3b82f6;
+  --accent2:  #60a5fa;
+  --green:    #22c55e;
+  --yellow:   #f59e0b;
+  --red:      #ef4444;
+  --radius:   16px;
+  --radius-sm:10px;
+  --font:     'Outfit', sans-serif;
+  --font-h:   'Syne', sans-serif;
+  --font-mono:'JetBrains Mono', monospace;
+  --safe-top: env(safe-area-inset-top, 0px);
+}
+*,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+html,body { height:100%; background:var(--bg); font-family:var(--font); color:var(--text); overscroll-behavior:none; }
+#app { height:100%; min-height:100vh; }
+input,select,textarea,button { font-family:var(--font); }
+::-webkit-scrollbar { width:0; }
+
+/* Animations */
+@keyframes fadeUp   { from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:translateY(0)} }
+@keyframes fadeIn   { from{opacity:0} to{opacity:1} }
+@keyframes scaleIn  { from{opacity:0;transform:scale(0.94)} to{opacity:1;transform:scale(1)} }
+@keyframes pulse    { 0%,100%{opacity:1} 50%{opacity:.4} }
+@keyframes shimmer  { 0%{background-position:-200% 0} 100%{background-position:200% 0} }
+@keyframes spin     { to{transform:rotate(360deg)} }
+
+.anim-up   { animation:fadeUp  0.35s cubic-bezier(0.22,1,0.36,1) both; }
+.anim-in   { animation:fadeIn  0.25s ease both; }
+.anim-sc   { animation:scaleIn 0.3s  cubic-bezier(0.22,1,0.36,1) both; }
+
+/* Stagger children */
+.stagger > *:nth-child(1){animation-delay:.04s}
+.stagger > *:nth-child(2){animation-delay:.08s}
+.stagger > *:nth-child(3){animation-delay:.12s}
+.stagger > *:nth-child(4){animation-delay:.16s}
+.stagger > *:nth-child(5){animation-delay:.20s}
+.stagger > *:nth-child(6){animation-delay:.24s}
+
+/* Layout primitives */
+.screen { min-height:100vh; display:flex; flex-direction:column; background:var(--bg); }
+.scroll-area { flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; padding-bottom:90px; }
+
+/* Header */
+.app-header {
+  background:var(--bg);
+  padding: calc(var(--safe-top) + 52px) 20px 16px;
+  border-bottom:1px solid var(--border);
+  position:sticky; top:0; z-index:50;
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+}
+
+/* Cards */
+.card {
+  background:var(--surface);
+  border-radius:var(--radius);
+  border:1px solid var(--border);
+  padding:20px;
+  margin-bottom:12px;
+}
+.card-glass {
+  background:rgba(255,255,255,0.04);
+  border-radius:var(--radius);
+  border:1px solid var(--border2);
+  padding:20px;
+  margin-bottom:12px;
+  backdrop-filter:blur(10px);
+}
+
+/* Buttons */
+.btn-primary {
+  width:100%; padding:15px; border:none; border-radius:var(--radius);
+  background:var(--accent); color:#fff;
+  font-size:15px; font-weight:600; cursor:pointer;
+  transition:opacity .15s, transform .1s;
+  box-shadow:0 4px 20px rgba(59,130,246,.35);
+  font-family:var(--font);
+}
+.btn-primary:active { transform:scale(.98); opacity:.9; }
+.btn-ghost {
+  background:var(--surface2); border:1px solid var(--border2);
+  color:var(--text); border-radius:var(--radius-sm);
+  padding:9px 14px; font-size:13px; font-weight:500; cursor:pointer;
+  transition:background .15s;
+  font-family:var(--font);
+}
+.btn-ghost:active { background:var(--surface3); }
+.btn-icon {
+  width:40px; height:40px; border-radius:12px;
+  background:var(--surface2); border:1px solid var(--border);
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer; font-size:17px; transition:background .15s;
+  flex-shrink:0;
+}
+.btn-icon:active { background:var(--surface3); }
+
+/* Form inputs */
+.field { margin-bottom:16px; }
+.field label { display:block; font-size:11px; font-weight:600; color:var(--text3); letter-spacing:.8px; text-transform:uppercase; margin-bottom:6px; }
+.field input, .field select {
+  width:100%; padding:12px 14px;
+  background:var(--surface2); border:1px solid var(--border2);
+  border-radius:var(--radius-sm); font-size:14px; color:var(--text);
+  outline:none; transition:border-color .2s, box-shadow .2s;
+  -webkit-appearance:none; appearance:none;
+}
+.field input:focus, .field select:focus {
+  border-color:var(--accent);
+  box-shadow:0 0 0 3px rgba(59,130,246,.15);
+}
+.field input::placeholder { color:var(--text3); }
+.field select option { background:var(--surface2); }
+
+/* Badges */
+.badge {
+  display:inline-flex; align-items:center; gap:4px;
+  padding:3px 10px; border-radius:20px;
+  font-size:11px; font-weight:600; letter-spacing:.2px;
+}
+.badge-green  { background:rgba(34,197,94,.12);  color:var(--green);  border:1px solid rgba(34,197,94,.25); }
+.badge-yellow { background:rgba(245,158,11,.12); color:var(--yellow); border:1px solid rgba(245,158,11,.25); }
+.badge-red    { background:rgba(239,68,68,.12);  color:var(--red);    border:1px solid rgba(239,68,68,.25); }
+.badge-gray   { background:rgba(148,163,184,.1); color:var(--text2);  border:1px solid rgba(148,163,184,.2); }
+
+/* Info rows */
+.info-row {
+  display:flex; justify-content:space-between; align-items:center;
+  padding:10px 0; border-bottom:1px solid var(--border);
+}
+.info-row:last-child { border-bottom:none; padding-bottom:0; }
+.info-row .lbl { font-size:13px; color:var(--text2); }
+.info-row .val { font-size:13px; font-weight:600; color:var(--text); text-align:right; max-width:58%; }
+.info-row .val.mono { font-family:var(--font-mono); font-size:12px; }
+
+/* Progress bar */
+.prog-track { height:6px; border-radius:3px; background:var(--surface3); overflow:hidden; }
+.prog-fill  { height:100%; border-radius:3px; transition:width .5s ease; }
+
+/* Range slider */
+input[type=range] { -webkit-appearance:none; width:100%; height:4px; border-radius:2px; background:var(--surface3); outline:none; }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:22px; height:22px; border-radius:50%; background:var(--accent); cursor:pointer; box-shadow:0 2px 8px rgba(59,130,246,.45); border:2px solid #fff; }
+
+/* Checkbox toggle */
+.toggle-row {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:12px 0; border-bottom:1px solid var(--border); cursor:pointer;
+}
+.toggle-row:last-child { border-bottom:none; }
+.toggle-row .tgl-label { font-size:14px; color:var(--text); display:flex; align-items:center; gap:10px; }
+.tgl-switch { width:42px; height:24px; border-radius:12px; position:relative; transition:background .2s; flex-shrink:0; }
+.tgl-switch::after { content:''; position:absolute; top:3px; width:18px; height:18px; border-radius:50%; background:#fff; transition:left .2s; }
+.tgl-on  { background:var(--accent); }
+.tgl-on::after  { left:21px; }
+.tgl-off { background:var(--surface3); }
+.tgl-off::after { left:3px; }
+
+/* Nav bar */
+.nav-bar {
+  position:fixed; bottom:0; left:50%; transform:translateX(-50%);
+  width:100%; max-width:480px;
+  background:rgba(10,15,30,0.92);
+  border-top:1px solid var(--border2);
+  display:flex; padding:8px 0 max(8px, env(safe-area-inset-bottom));
+  z-index:100; backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px);
+}
+.nav-item { flex:1; display:flex; flex-direction:column; align-items:center; gap:3px; padding:6px 4px; cursor:pointer; background:none; border:none; }
+.nav-icon { font-size:20px; transition:transform .2s; }
+.nav-label { font-size:10px; font-weight:600; letter-spacing:.3px; transition:color .2s; }
+.nav-item.active .nav-icon { transform:scale(1.15); }
+.nav-item.active .nav-label { color:var(--accent2); }
+.nav-item:not(.active) .nav-label { color:var(--text3); }
+
+/* Toast */
+.toast {
+  position:fixed; bottom:100px; left:50%; transform:translateX(-50%);
+  background:var(--surface2); color:var(--text); border:1px solid var(--border2);
+  padding:10px 18px; border-radius:30px; font-size:13px; font-weight:500;
+  z-index:9999; animation:fadeUp .3s ease; white-space:nowrap;
+  box-shadow:0 8px 32px rgba(0,0,0,.5);
+}
+
+/* Section heading */
+.sec-title { font-family:var(--font-h); font-size:14px; font-weight:700; color:var(--text2); letter-spacing:.5px; text-transform:uppercase; margin-bottom:12px; }
+
+/* Status dot */
+.dot { width:9px; height:9px; border-radius:50%; flex-shrink:0; }
+
+/* Pill tab */
+.pill-tabs { display:flex; gap:6px; margin-bottom:16px; overflow-x:auto; padding-bottom:2px; scrollbar-width:none; }
+.pill-tabs::-webkit-scrollbar { display:none; }
+.pill-tab { padding:6px 14px; border-radius:20px; font-size:12px; font-weight:600; cursor:pointer; white-space:nowrap; transition:all .2s; border:none; }
+.pill-tab.active { background:var(--accent); color:#fff; }
+.pill-tab:not(.active) { background:var(--surface2); color:var(--text2); border:1px solid var(--border); }
+
+/* OTP inputs */
+.otp-wrap { display:flex; gap:10px; justify-content:center; }
+.otp-input {
+  width:58px; height:68px; background:var(--surface2); border:2px solid var(--border2);
+  border-radius:14px; text-align:center; font-size:28px; font-weight:700;
+  color:var(--text); outline:none; font-family:var(--font-mono);
+  transition:border-color .2s, box-shadow .2s;
+}
+.otp-input:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(59,130,246,.2); }
+
+/* Install banner */
+#installBanner {
+  display:none; position:fixed; top:0; left:0; right:0;
+  background:linear-gradient(90deg,#1d4ed8,#3b82f6);
+  color:#fff; padding:12px 16px; z-index:9998;
+  font-size:13px; align-items:center; justify-content:space-between; gap:10px;
+}
+
+/* Onboarding blob */
+.ob-blob {
+  width:120px; height:120px; border-radius:36px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:56px; margin:0 auto;
+}
+
+/* Vehicle hero */
+.vehicle-hero {
+  background:linear-gradient(135deg, var(--accent) 0%, #1d4ed8 100%);
+  border-radius:var(--radius);
+  padding:20px;
+  margin-bottom:12px;
+  position:relative;
+  overflow:hidden;
+}
+.vehicle-hero::before {
+  content:'';
+  position:absolute; top:-20px; right:-20px;
+  width:120px; height:120px;
+  border-radius:50%;
+  background:rgba(255,255,255,0.07);
+}
+.vehicle-hero::after {
+  content:'';
+  position:absolute; bottom:-30px; right:30px;
+  width:80px; height:80px;
+  border-radius:50%;
+  background:rgba(255,255,255,0.05);
+}
+
+/* Health score ring */
+.health-ring { position:relative; width:72px; height:72px; flex-shrink:0; }
+.health-ring svg { transform:rotate(-90deg); }
+.health-ring .score { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-family:var(--font-h); font-size:18px; font-weight:800; }
+
+/* Quick action fab */
+.fab {
+  width:48px; height:48px; border-radius:14px;
+  background:linear-gradient(135deg,var(--accent),#1d4ed8);
+  border:none; cursor:pointer; color:#fff; font-size:22px; font-weight:300;
+  display:flex; align-items:center; justify-content:center;
+  box-shadow:0 4px 20px rgba(59,130,246,.5);
+  transition:transform .15s, box-shadow .15s;
+  flex-shrink:0;
+}
+.fab:active { transform:scale(.93); box-shadow:0 2px 10px rgba(59,130,246,.3); }
+
+/* Alert banner */
+.alert-banner {
+  border-radius:var(--radius-sm); padding:12px 14px; margin-bottom:10px;
+  display:flex; align-items:flex-start; gap:10px; font-size:13px;
+}
+.alert-warn { background:rgba(245,158,11,.1); border:1px solid rgba(245,158,11,.25); color:#fbbf24; }
+.alert-danger { background:rgba(239,68,68,.1); border:1px solid rgba(239,68,68,.25); color:#f87171; }
+.alert-info { background:rgba(59,130,246,.1); border:1px solid rgba(59,130,246,.25); color:#93c5fd; }
+.alert-success { background:rgba(34,197,94,.1); border:1px solid rgba(34,197,94,.25); color:#4ade80; }
+
+/* Meca item */
+.meca-item {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:13px 0; border-bottom:1px solid var(--border); cursor:pointer;
+}
+.meca-item:last-child { border-bottom:none; }
+
+/* Notif item */
+.notif-item {
+  background:var(--surface); border-radius:var(--radius-sm);
+  border-left:3px solid; padding:14px; margin-bottom:8px; cursor:pointer;
+  transition:opacity .2s;
+}
+.notif-item.read { opacity:.5; }
+
+/* Avatar */
+.avatar {
+  width:40px; height:40px; border-radius:12px;
+  background:linear-gradient(135deg,var(--accent),#1d4ed8);
+  display:flex; align-items:center; justify-content:center;
+  font-family:var(--font-h); font-size:16px; font-weight:700; color:#fff;
+  flex-shrink:0; cursor:pointer;
+  transition:transform .15s;
+}
+.avatar:active { transform:scale(.92); }
+
+/* Empty state */
+.empty { text-align:center; padding:64px 24px; }
+.empty-icon { font-size:60px; margin-bottom:16px; opacity:.4; }
+.empty h3 { font-family:var(--font-h); font-size:20px; color:var(--text); margin-bottom:8px; }
+.empty p { font-size:14px; color:var(--text2); line-height:1.6; }
+
+/* Back button */
+.back-btn {
+  width:36px; height:36px; border-radius:10px;
+  background:var(--surface2); border:1px solid var(--border);
+  cursor:pointer; font-size:16px; color:var(--text);
+  display:flex; align-items:center; justify-content:center;
+  flex-shrink:0; transition:background .15s;
+}
+.back-btn:active { background:var(--surface3); }
+
+/* Separator label */
+.sep-label { font-size:11px; font-weight:700; color:var(--text3); letter-spacing:.8px; text-transform:uppercase; margin:20px 0 10px; }
+</style>
+</head>
+<body>
+<div id="installBanner">
+  <span>📲 Installez CarnetAuto</span>
+  <div style="display:flex;gap:8px">
+    <button id="installBtn" style="background:#fff;color:#1d4ed8;border:none;border-radius:8px;padding:5px 12px;font-size:12px;font-weight:700;cursor:pointer;">Installer</button>
+    <button id="dismissBtn" style="background:rgba(255,255,255,0.15);color:#fff;border:none;border-radius:8px;padding:5px 8px;font-size:12px;cursor:pointer;">✕</button>
+  </div>
+</div>
+<div id="app"></div>
+
+<script id="swCode" type="text/plain">
+const CACHE='carnetauto-v2';
+const URLS=['./','./index.html'];
+self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(URLS)).then(()=>self.skipWaiting()))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+self.addEventListener('fetch',e=>{e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).catch(()=>r)))});
+</script>
+
+<script>
+'use strict';
+// ── CONSTANTS ──────────────────────────────────────────────
+const K = { vehicles:'ca_v2_vehicles', profile:'ca_v2_profile', notifs:'ca_v2_notifs', onboard:'ca_v2_onboarded' };
+
+// ── STORAGE ────────────────────────────────────────────────
+const load = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
+const save = (k,v) => localStorage.setItem(k, JSON.stringify(v));
+
+const getVehicles = () => load(K.vehicles) || [];
+const setVehicles = v => save(K.vehicles, v);
+const getProfile  = () => load(K.profile);
+const setProfile  = p => save(K.profile, p);
+const getNotifs   = () => load(K.notifs) || [];
+const setNotifs   = n => save(K.notifs, n);
+
+function pushNotif(type, title, body, vName) {
+  const ns = getNotifs();
+  if (ns.find(n => n.vName === vName && n.title === title)) return;
+  ns.unshift({ id: uid(), type, title, body, vName, date: new Date().toISOString(), read: false });
+  if (ns.length > 60) ns.pop();
+  setNotifs(ns);
+}
+
+// ── UTILS ──────────────────────────────────────────────────
+const uid = () => Math.random().toString(36).slice(2,9) + Date.now().toString(36);
+
+function daysUntil(d) {
+  if (!d) return null;
+  const dt = new Date(d);
+  if (isNaN(dt)) return null;
+  return Math.ceil((dt - Date.now()) / 86400000);
+}
+
+function fmt(d) {
+  if (!d) return '—';
+  const dt = new Date(d);
+  return isNaN(dt) ? d : dt.toLocaleDateString('fr-FR');
+}
+
+function statusColor(days) {
+  if (days === null) return 'var(--text3)';
+  if (days < 0) return 'var(--red)';
+  if (days <= 30) return 'var(--yellow)';
+  return 'var(--green)';
+}
+
+function statusClass(days) {
+  if (days === null) return 'badge-gray';
+  if (days < 0) return 'badge-red';
+  if (days <= 30) return 'badge-yellow';
+  return 'badge-green';
+}
+
+function statusText(days) {
+  if (days === null) return '—';
+  if (days < 0) return `Expiré (${Math.abs(days)}j)`;
+  if (days === 0) return 'Expire aujourd\'hui';
+  return `${days}j`;
+}
+
+function vIcon(type) {
+  return { 'Moto':'🏍️','Scooter':'🛵','Tricycle':'🛺','Voiture':'🚗','Camion':'🚛' }[type] || '🚗';
+}
+
+function healthScore(v) {
+  let score = 100;
+  const penalty = (days, rappel) => {
+    if (days === null) return 0;
+    if (days < 0) return 25;
+    if (days <= 7) return 18;
+    if (days <= rappel) return 8;
+    return 0;
+  };
+  score -= penalty(daysUntil(v.visiteTechnique.validite), v.visiteTechnique.rappel);
+  score -= penalty(daysUntil(v.assurance.validite), v.assurance.rappel);
+  score -= penalty(daysUntil(v.taxe.validite), v.taxe.rappel);
+  const mecanOk = Object.values(v.mecanique).filter(Boolean).length;
+  const mecanTotal = Object.keys(v.mecanique).length;
+  score -= Math.round((1 - mecanOk/mecanTotal) * 20);
+  const km = v.moteur;
+  if (km.intervalleVidange) {
+    const pct = (km.kilometrageActuel - km.kilometrageDernier) / km.intervalleVidange;
+    if (pct >= 1) score -= 15;
+    else if (pct >= .85) score -= 8;
+  }
+  return Math.max(0, Math.min(100, score));
+}
+
+function scoreColor(s) {
+  if (s >= 75) return 'var(--green)';
+  if (s >= 45) return 'var(--yellow)';
+  return 'var(--red)';
+}
+
+function toast(msg) {
+  document.querySelector('.toast')?.remove();
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2800);
+}
+
+function confirm2(msg) { return window.confirm(msg); }
+
+// ── EMPTY VEHICLE ──────────────────────────────────────────
+function newVehicle() {
+  return {
+    id: uid(),
+    identity: { type:'Voiture', brand:'', state:'Occasion', immatriculation:'', chassis:'', carteGrise:'', owner:'', fabrication:'', miseEnService:'' },
+    visiteTechnique: { statut:'Valide', validite:'', rappel:30 },
+    assurance: { type:'', region:'', courtier:'', souscription:'', validite:'', rappel:60 },
+    taxe: { type:'', statut:'Payée', validite:'', rappel:45 },
+    mecanique: { frein:false, equilibrage:false, filtreAir:false, bougie:false, chaineTraction:false, suspensions:false, eclairage:false, batterie:false },
+    moteur: { derniereVidange:'', kilometrageDernier:0, kilometrageActuel:0, intervalleVidange:6000 }
+  };
+}
+
+// ── STATE ──────────────────────────────────────────────────
+let S = {
+  screen: 'list',       // onboarding|login|otp|list|detail|form|profile|notifs
+  vehicles: getVehicles(),
+  profile: getProfile(),
+  currentId: null,
+  activeTab: 'identite',
+  formData: null,
+  isEdit: false,
+  onboardStep: 0,
+  loginEmail: '',
+  otp: null,
+  _pendingProfile: null,
+};
+
+// ── RENDER ROUTER ──────────────────────────────────────────
+function render() {
+  const app = document.getElementById('app');
+  let html = '';
+  switch(S.screen) {
+    case 'onboarding': html = renderOnboarding(); break;
+    case 'login':      html = renderLogin(); break;
+    case 'otp':        html = renderOTP(); break;
+    case 'detail':     html = renderDetail(); break;
+    case 'form':       html = renderForm(); break;
+    case 'profile':    html = renderProfile(); break;
+    case 'notifs':     html = renderNotifs(); break;
+    default:           html = renderList(); break;
+  }
+  app.innerHTML = html;
+  bindEvents();
+  genNotifs();
+}
+
+// ── SCREEN: ONBOARDING ────────────────────────────────────
+function renderOnboarding() {
+  const steps = [
+    { icon:'🚗', title:'Votre véhicule,\nvotre responsabilité', desc:'Centralisez tous vos documents, suivez vos entretiens, et ne ratez plus aucune échéance.', color:'#3b82f6', bg:'rgba(59,130,246,0.1)' },
+    { icon:'🔔', title:'Des rappels\nintelligents', desc:'CarnetAuto vous alerte avant les dates limites : assurance, visite technique, vidange…', color:'#f59e0b', bg:'rgba(245,158,11,0.1)' },
+    { icon:'🔒', title:'Vos données,\chez vous', desc:'Tout est stocké sur votre appareil. Créez un profil pour accéder à vos rappels par mail.', color:'#22c55e', bg:'rgba(34,197,94,0.1)' },
+  ];
+  const s = steps[S.onboardStep];
+  const last = S.onboardStep === 2;
+
+  return `<div class="screen" style="justify-content:space-between;padding:calc(var(--safe-top) + 32px) 28px 48px;">
+    <div style="display:flex;justify-content:flex-end;">
+      <button data-a="skipOnboard" style="background:none;border:none;color:var(--text3);font-size:13px;font-weight:500;cursor:pointer;padding:4px 0;font-family:var(--font);">Passer</button>
+    </div>
+    <div class="anim-up" style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:32px;">
+      <div class="ob-blob" style="background:${s.bg};border:1px solid ${s.color}30;">${s.icon}</div>
+      <div>
+        <div style="font-family:var(--font-h);font-size:30px;font-weight:800;color:var(--text);line-height:1.15;margin-bottom:14px;white-space:pre-line;">${s.title}</div>
+        <div style="font-size:15px;color:var(--text2);line-height:1.65;max-width:300px;margin:0 auto;">${s.desc}</div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:20px;width:100%;">
+      <div style="display:flex;gap:6px;">
+        ${[0,1,2].map(i=>`<div style="width:${i===S.onboardStep?'28px':'8px'};height:8px;border-radius:4px;background:${i===S.onboardStep?s.color:'var(--surface3)'};transition:all .3s;"></div>`).join('')}
+      </div>
+      <button data-a="nextOnboard" class="btn-primary">${last ? '✦ Créer mon compte' : 'Continuer →'}</button>
+    </div>
+  </div>`;
+}
+
+// ── SCREEN: LOGIN ─────────────────────────────────────────
+function renderLogin() {
+  const has = !!S.profile;
+  return `<div class="screen">
+    <div class="app-header" style="background:var(--bg);">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <button data-a="back" class="back-btn">←</button>
+        <div style="font-family:var(--font-h);font-size:19px;font-weight:800;">${has ? 'Connexion' : 'Créer un compte'}</div>
+      </div>
+    </div>
+    <div style="padding:28px 20px;flex:1;display:flex;flex-direction:column;gap:0;">
+      <div style="font-size:14px;color:var(--text2);line-height:1.6;margin-bottom:28px;">
+        ${has ? `Reconnectez-vous avec l'email de votre compte.` : `Quelques infos pour créer votre profil CarnetAuto.`}
+      </div>
+      ${!has ? `
+      <div class="field"><label>Prénom & Nom</label><input type="text" name="name" placeholder="Jean Dupont" autocomplete="name"/></div>
+      <div class="field"><label>Téléphone</label><input type="tel" name="phone" placeholder="+225 07 00 00 00 00" autocomplete="tel"/></div>
+      ` : ''}
+      <div class="field"><label>Adresse e-mail</label><input type="email" name="email" placeholder="vous@exemple.com" required autocomplete="email"/></div>
+      <div class="alert-banner alert-info" style="margin-bottom:24px;margin-top:4px;">
+        <span>ℹ️</span>
+        <span>Un code OTP à 4 chiffres vous sera envoyé pour valider votre identité.</span>
+      </div>
+      <button data-a="submitLogin" class="btn-primary" style="margin-top:auto;">Recevoir le code →</button>
+    </div>
+  </div>`;
+}
+
+// ── SCREEN: OTP ───────────────────────────────────────────
+function renderOTP() {
+  return `<div class="screen">
+    <div class="app-header" style="background:var(--bg);">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <button data-a="back" class="back-btn">←</button>
+        <div style="font-family:var(--font-h);font-size:19px;font-weight:800;">Vérification</div>
+      </div>
+    </div>
+    <div style="padding:28px 20px;flex:1;display:flex;flex-direction:column;gap:24px;">
+      <div>
+        <div style="font-size:14px;color:var(--text2);line-height:1.6;margin-bottom:4px;">Code envoyé à <b style="color:var(--text)">${S.loginEmail}</b></div>
+        <div class="alert-banner alert-success" style="margin-top:10px;"><span>🔑</span><span>Code de démo : <b style="font-family:var(--font-mono);letter-spacing:2px;">${S.otp}</b></span></div>
+      </div>
+      <div class="otp-wrap">
+        ${[0,1,2,3].map(i=>`<input class="otp-input" type="tel" maxlength="1" id="otp${i}" inputmode="numeric" oninput="this.value=this.value.replace(/\\D/g,'').slice(-1);if(this.value&&${i}<3)document.getElementById('otp${i+1}').focus();" onkeydown="if(event.key==='Backspace'&&!this.value&&${i}>0)document.getElementById('otp${i-1}').focus();"/>`).join('')}
+      </div>
+      <button data-a="verifyOTP" class="btn-primary">Vérifier →</button>
+      <div style="text-align:center;">
+        <button data-a="resendOTP" style="background:none;border:none;color:var(--accent2);font-size:13px;font-weight:600;cursor:pointer;font-family:var(--font);">Renvoyer le code</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ── SCREEN: LIST ──────────────────────────────────────────
+function renderList() {
+  const vs = S.vehicles;
+  const ns = getNotifs();
+  const unread = ns.filter(n=>!n.read).length;
+  const p = S.profile;
+  const initial = p ? p.name.charAt(0).toUpperCase() : null;
+
+  const urgentAlerts = [];
+  vs.forEach(v => {
+    const name = v.identity.brand || v.identity.type;
+    [
+      { l:'Visite tech.', d:daysUntil(v.visiteTechnique.validite), r:v.visiteTechnique.rappel },
+      { l:'Assurance',    d:daysUntil(v.assurance.validite),       r:v.assurance.rappel },
+      { l:'Taxe',         d:daysUntil(v.taxe.validite),            r:v.taxe.rappel },
+    ].forEach(c => { if (c.d !== null && c.d <= Math.min(c.r, 14)) urgentAlerts.push({...c, name}); });
+  });
+
+  return `<div class="screen">
+    <div class="app-header">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+        <div>
+          <div style="font-family:var(--font-h);font-size:24px;font-weight:800;letter-spacing:-.5px;line-height:1;">CarnetAuto</div>
+          <div style="font-size:12px;color:var(--text3);margin-top:3px;">${vs.length} véhicule${vs.length!==1?'s':''} · ${new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'short'})}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button data-a="openNotifs" class="btn-icon" style="position:relative;">
+            🔔
+            ${unread>0?`<span style="position:absolute;top:-3px;right:-3px;width:17px;height:17px;border-radius:50%;background:var(--red);color:#fff;font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg);">${unread}</span>`:''}
+          </button>
+          ${initial
+            ? `<div data-a="openProfile" class="avatar">${initial}</div>`
+            : `<button data-a="openProfile" class="btn-icon" title="Profil">👤</button>`
+          }
+          <button data-a="openAdd" class="fab">＋</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="scroll-area" style="padding:16px;">
+      ${urgentAlerts.length ? urgentAlerts.slice(0,3).map(a=>`
+        <div class="alert-banner ${a.d<0?'alert-danger':'alert-warn'}">
+          <span>${a.d<0?'🔴':'🟡'}</span>
+          <span><b>${a.name}</b> — ${a.l} : ${a.d<0?`expiré depuis ${Math.abs(a.d)}j`:`dans ${a.d}j`}</span>
+        </div>`).join('') : ''}
+
+      ${vs.length === 0 ? `
+        <div class="empty anim-up">
+          <div class="empty-icon">🚗</div>
+          <h3>Aucun véhicule</h3>
+          <p>Appuyez sur <b>＋</b> pour ajouter votre premier véhicule et commencer à suivre son carnet de santé.</p>
+        </div>
+      ` : `<div class="stagger">${vs.map(renderVehicleCard).join('')}</div>`}
+    </div>
+  </div>`;
+}
+
+function renderVehicleCard(v) {
+  const vtD = daysUntil(v.visiteTechnique.validite);
+  const asD = daysUntil(v.assurance.validite);
+  const txD = daysUntil(v.taxe.validite);
+  const score = healthScore(v);
+  const sc = scoreColor(score);
+  const km = v.moteur;
+  const vidPct = km.intervalleVidange ? Math.min(100, Math.max(0, (km.kilometrageActuel - km.kilometrageDernier) / km.intervalleVidange * 100)) : 0;
+  const kmLeft = km.intervalleVidange ? km.kilometrageDernier + km.intervalleVidange - km.kilometrageActuel : null;
+
+  const circum = 2 * Math.PI * 28;
+  const dash = (score / 100) * circum;
+
+  return `
+  <div data-a="openDetail" data-id="${v.id}" class="card anim-up" style="cursor:pointer;padding:0;overflow:hidden;transition:transform .15s;" onmousedown="this.style.transform='scale(.985)'" onmouseup="this.style.transform=''" ontouchstart="this.style.transform='scale(.985)'" ontouchend="this.style.transform=''">
+    <!-- Hero band -->
+    <div class="vehicle-hero" style="border-radius:0;margin-bottom:0;padding:16px 18px;">
+      <div style="display:flex;align-items:center;gap:12px;position:relative;z-index:1;">
+        <div style="font-size:36px;line-height:1;">${vIcon(v.identity.type)}</div>
+        <div style="flex:1;min-width:0;">
+          <div style="font-family:var(--font-h);font-size:17px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${v.identity.brand || v.identity.type || 'Véhicule'}</div>
+          <div style="font-size:11px;color:rgba(255,255,255,.65);margin-top:2px;font-family:var(--font-mono);">${v.identity.immatriculation || '—'} · ${v.identity.state}</div>
+        </div>
+        <!-- Health ring -->
+        <div class="health-ring">
+          <svg width="72" height="72" viewBox="0 0 72 72">
+            <circle cx="36" cy="36" r="28" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="5"/>
+            <circle cx="36" cy="36" r="28" fill="none" stroke="${sc}" stroke-width="5" stroke-dasharray="${dash.toFixed(1)} ${circum.toFixed(1)}" stroke-linecap="round"/>
+          </svg>
+          <div class="score" style="color:#fff;font-size:15px;">${score}</div>
+        </div>
+      </div>
+    </div>
+    <!-- Stats row -->
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:var(--border);">
+      ${[['🔍','Visite',vtD],['🛡️','Assurance',asD],['📑','Taxe',txD]].map(([ic,lb,d])=>`
+        <div style="background:var(--surface);padding:10px;text-align:center;">
+          <div style="font-size:13px;margin-bottom:3px;">${ic}</div>
+          <div style="font-size:9px;color:var(--text3);margin-bottom:3px;letter-spacing:.3px;">${lb}</div>
+          <div style="font-size:11px;font-weight:700;color:${statusColor(d)};">${statusText(d)}</div>
+        </div>`).join('')}
+    </div>
+    ${km.intervalleVidange ? `
+    <div style="padding:12px 18px;background:var(--surface);">
+      <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text3);margin-bottom:5px;">
+        <span>⚙️ Vidange moteur</span>
+        <span style="color:${vidPct>=90?'var(--red)':vidPct>=70?'var(--yellow)':'var(--green)'};">${kmLeft!==null?(kmLeft<=0?'À faire !':kmLeft.toLocaleString('fr-FR')+' km restants'):'—'}</span>
+      </div>
+      <div class="prog-track"><div class="prog-fill" style="width:${vidPct}%;background:${vidPct>=90?'var(--red)':vidPct>=70?'var(--yellow)':'var(--green)'};"></div></div>
+    </div>` : ''}
+  </div>`;
+}
+
+// ── SCREEN: DETAIL ────────────────────────────────────────
+function renderDetail() {
+  const v = S.vehicles.find(x=>x.id===S.currentId);
+  if (!v) { S.screen='list'; return renderList(); }
+
+  const tabs = [
+    {id:'identite', label:'Identité',  icon:'🪪'},
+    {id:'documents',label:'Documents', icon:'📋'},
+    {id:'mecanique',label:'Mécanique', icon:'🔧'},
+    {id:'moteur',   label:'Moteur',    icon:'⚙️'},
+  ];
+
+  let tabContent = '';
+  if (S.activeTab==='identite')  tabContent = tabIdentite(v);
+  if (S.activeTab==='documents') tabContent = tabDocuments(v);
+  if (S.activeTab==='mecanique') tabContent = tabMecanique(v);
+  if (S.activeTab==='moteur')    tabContent = tabMoteur(v);
+
+  const score = healthScore(v);
+  const sc = scoreColor(score);
+  const alerts = getDetailAlerts(v);
+
+  return `<div class="screen">
+    <div class="app-header">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button data-a="back" class="back-btn">←</button>
+        <div style="flex:1;min-width:0;">
+          <div style="font-family:var(--font-h);font-size:17px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${v.identity.brand||v.identity.type}</div>
+          <div style="font-size:11px;color:var(--text3);font-family:var(--font-mono);">${v.identity.immatriculation||'—'}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <div style="width:36px;height:36px;border-radius:10px;background:${sc}15;border:1px solid ${sc}30;display:flex;align-items:center;justify-content:center;font-family:var(--font-h);font-size:13px;font-weight:800;color:${sc};">${score}</div>
+          <button data-a="editVehicle" class="btn-ghost" style="padding:7px 12px;font-size:12px;">Modifier</button>
+          <button data-a="deleteVehicle" class="btn-icon" style="color:var(--red);background:rgba(239,68,68,.1);border-color:rgba(239,68,68,.2);">🗑</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="scroll-area" style="padding:12px 16px 0;">
+      ${alerts.map(a=>`<div class="alert-banner ${a.cls}"><span>${a.ic}</span><span>${a.msg}</span></div>`).join('')}
+      <div class="pill-tabs">
+        ${tabs.map(t=>`<button data-a="tab" data-tab="${t.id}" class="pill-tab ${S.activeTab===t.id?'active':''}">${t.icon} ${t.label}</button>`).join('')}
+      </div>
+      <div class="anim-up">${tabContent}</div>
+    </div>
+  </div>`;
+}
+
+function getDetailAlerts(v) {
+  const out = [];
+  const cs = [
+    {l:'Visite technique',d:daysUntil(v.visiteTechnique.validite),r:v.visiteTechnique.rappel},
+    {l:'Assurance',d:daysUntil(v.assurance.validite),r:v.assurance.rappel},
+    {l:'Taxe',d:daysUntil(v.taxe.validite),r:v.taxe.rappel},
+  ];
+  cs.forEach(c=>{
+    if (c.d===null) return;
+    if (c.d<0)         out.push({cls:'alert-danger',ic:'🔴',msg:`<b>${c.l}</b> expirée depuis ${Math.abs(c.d)} jour(s)`});
+    else if (c.d<=7)   out.push({cls:'alert-warn',  ic:'🟡',msg:`<b>${c.l}</b> expire dans <b>${c.d} jour(s)</b>`});
+    else if (c.d<=c.r) out.push({cls:'alert-info',  ic:'🔵',msg:`<b>${c.l}</b> expire le ${fmt(c.d===0?'aujourd\'hui':null)||''} dans ${c.d}j`});
+  });
+  return out;
+}
+
+function IR(label, value, mono=false) {
+  return `<div class="info-row"><span class="lbl">${label}</span><span class="val${mono?' mono':''}">${value||'—'}</span></div>`;
+}
+
+function statusBadge(days) {
+  return `<span class="badge ${statusClass(days)}">${statusText(days)}</span>`;
+}
+
+function tabIdentite(v) {
+  const i = v.identity;
+  return `<div class="card">
+    <div class="sec-title">Identité</div>
+    ${IR('Type', i.type)} ${IR('Marque / Modèle', i.brand)} ${IR('État', i.state)}
+    ${IR('Immatriculation', i.immatriculation, true)} ${IR('N° Châssis', i.chassis, true)}
+    ${IR('Carte grise', i.carteGrise, true)} ${IR('Propriétaire', i.owner)}
+    ${IR('Fabrication', i.fabrication)} ${IR('Mise en service', fmt(i.miseEnService))}
+  </div>`;
+}
+
+function progBar(days, total=365) {
+  const pct = days===null ? 0 : Math.max(0,Math.min(100, days/total*100));
+  return `<div class="prog-track" style="margin-top:10px;"><div class="prog-fill" style="width:${pct}%;background:${statusColor(days)};"></div></div>`;
+}
+
+function tabDocuments(v) {
+  const vtD=daysUntil(v.visiteTechnique.validite), asD=daysUntil(v.assurance.validite), txD=daysUntil(v.taxe.validite);
+  return `
+  <div class="card">
+    <div class="sec-title">Visite Technique</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      ${statusBadge(vtD)}
+      <span style="font-size:12px;color:var(--text3);">Expire ${fmt(v.visiteTechnique.validite)}</span>
+    </div>
+    ${progBar(vtD)}
+    <div style="font-size:11px;color:var(--text3);margin-top:6px;">Rappel : ${v.visiteTechnique.rappel}j avant</div>
+  </div>
+  <div class="card">
+    <div class="sec-title">Assurance</div>
+    ${IR('Type', v.assurance.type)} ${IR('Région', v.assurance.region)} ${IR('Courtier', v.assurance.courtier)} ${IR('Souscription', fmt(v.assurance.souscription))}
+    <div style="display:flex;justify-content:space-between;align-items:center;padding-top:10px;">
+      ${statusBadge(asD)}
+      <span style="font-size:12px;color:var(--text3);">Expire ${fmt(v.assurance.validite)}</span>
+    </div>
+  </div>
+  <div class="card">
+    <div class="sec-title">Taxe</div>
+    ${IR('Type', v.taxe.type)} ${IR('Statut', v.taxe.statut)}
+    <div style="display:flex;justify-content:space-between;align-items:center;padding-top:10px;">
+      ${statusBadge(txD)}
+      <span style="font-size:12px;color:var(--text3);">Expire ${fmt(v.taxe.validite)}</span>
+    </div>
+  </div>`;
+}
+
+function tabMecanique(v) {
+  const items = [
+    ['frein','Freins','🛞'],['equilibrage','Équilibrage roues','⚖️'],['filtreAir','Filtre à air','🌬️'],
+    ['bougie','Bougie(s)','⚡'],['chaineTraction','Chaîne traction','🔗'],['suspensions','Suspensions','🏗️'],
+    ['eclairage','Éclairage','💡'],['batterie','Batterie','🔋'],
+  ];
+  const done = items.filter(([k])=>v.mecanique[k]).length;
+  const pct = Math.round(done/items.length*100);
+
+  return `<div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+      <div class="sec-title" style="margin-bottom:0;">Entretien</div>
+      <span style="font-family:var(--font-h);font-size:18px;font-weight:800;color:${scoreColor(pct)};">${pct}%</span>
+    </div>
+    <div class="prog-track" style="margin-bottom:16px;"><div class="prog-fill" style="width:${pct}%;background:${scoreColor(pct)};"></div></div>
+    ${items.map(([key,label,ic])=>`
+      <div class="meca-item" data-a="toggleMeca" data-key="${key}" data-vid="${v.id}">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <span style="font-size:18px;">${ic}</span>
+          <span style="font-size:14px;color:${v.mecanique[key]?'var(--text)':'var(--text2)'};">${label}</span>
+        </div>
+        <div class="tgl-switch ${v.mecanique[key]?'tgl-on':'tgl-off'}"></div>
+      </div>`).join('')}
+  </div>`;
+}
+
+function tabMoteur(v) {
+  const m = v.moteur;
+  const kmLeft = m.kilometrageDernier + m.intervalleVidange - m.kilometrageActuel;
+  const vidPct = m.intervalleVidange ? Math.min(100,Math.max(0,(m.kilometrageActuel-m.kilometrageDernier)/m.intervalleVidange*100)) : 0;
+  const vc = vidPct>=90?'var(--red)':vidPct>=70?'var(--yellow)':'var(--green)';
+
+  return `<div class="card">
+    <div class="sec-title">Vidange moteur</div>
+    ${IR('Dernière vidange', fmt(m.derniereVidange))}
+    ${IR('Km à la vidange', m.kilometrageDernier?m.kilometrageDernier.toLocaleString('fr-FR')+' km':'—')}
+    ${IR('Intervalle', m.intervalleVidange.toLocaleString('fr-FR')+' km')}
+
+    <div style="margin:18px 0 10px;">
+      <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+        <span style="font-size:13px;color:var(--text2);">Kilométrage actuel</span>
+        <span id="kmVal" style="font-family:var(--font-mono);font-size:13px;font-weight:600;">${(m.kilometrageActuel||0).toLocaleString('fr-FR')} km</span>
+      </div>
+      <input type="range" id="kmSlider" data-vid="${v.id}"
+        min="${m.kilometrageDernier||0}"
+        max="${(m.kilometrageDernier||0)+m.intervalleVidange*1.5}"
+        value="${m.kilometrageActuel||0}"
+        style="accent-color:${vc};"
+      />
+    </div>
+
+    <div style="margin-top:14px;">
+      <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+        <span style="font-size:12px;color:var(--text3);">Usure</span>
+        <span style="font-size:12px;font-weight:700;color:${vc};">${Math.round(vidPct)}%</span>
+      </div>
+      <div class="prog-track"><div id="vidBar" class="prog-fill" style="width:${vidPct}%;background:${vc};"></div></div>
+    </div>
+
+    <div id="vidStatus" style="margin-top:16px;padding:14px;border-radius:12px;background:${kmLeft<=0?'rgba(239,68,68,.1)':kmLeft<=1000?'rgba(245,158,11,.1)':'rgba(34,197,94,.1)'};border:1px solid ${kmLeft<=0?'rgba(239,68,68,.25)':kmLeft<=1000?'rgba(245,158,11,.25)':'rgba(34,197,94,.25)'};text-align:center;">
+      <div style="font-weight:700;font-size:14px;color:${kmLeft<=0?'var(--red)':kmLeft<=1000?'var(--yellow)':'var(--green)'};">
+        ${kmLeft<=0 ? `⛔ Vidange dépassée de ${Math.abs(kmLeft).toLocaleString('fr-FR')} km` : `${kmLeft<=1000?'⚠️':'✅'} Prochaine dans <b>${kmLeft.toLocaleString('fr-FR')} km</b>`}
+      </div>
+    </div>
+  </div>`;
+}
+
+// ── SCREEN: FORM ──────────────────────────────────────────
+function renderForm() {
+  const d = S.formData;
+  const isEdit = S.isEdit;
+
+  const fi = (label, name, val='', type='text', attrs='') =>
+    `<div class="field"><label>${label}</label><input type="${type}" name="${name}" value="${val.toString().replace(/"/g,'&quot;')}" ${attrs}/></div>`;
+  const fs = (label, name, val, opts) =>
+    `<div class="field"><label>${label}</label><select name="${name}">${opts.map(o=>`<option ${val===o?'selected':''}>${o}</option>`).join('')}</select></div>`;
+  const sec = (title, icon, body) =>
+    `<div class="card" style="margin-bottom:14px;"><div style="font-family:var(--font-h);font-size:15px;font-weight:700;margin-bottom:16px;">${icon} ${title}</div>${body}</div>`;
+  const chk = (label, name, checked) =>
+    `<label class="toggle-row" style="padding:12px 0;">
+      <span class="tgl-label">${label}</span>
+      <input type="checkbox" name="${name}" ${checked?'checked':''} style="display:none;"/>
+      <div class="tgl-switch ${checked?'tgl-on':'tgl-off'}" onclick="var cb=this.previousElementSibling;cb.checked=!cb.checked;this.className='tgl-switch '+(cb.checked?'tgl-on':'tgl-off');"></div>
+    </label>`;
+
+  return `<div class="screen">
+    <div class="app-header" style="background:var(--bg);">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <button data-a="back" class="back-btn">←</button>
+        <div style="font-family:var(--font-h);font-size:19px;font-weight:800;">${isEdit?'Modifier':'Nouveau véhicule'}</div>
+      </div>
+    </div>
+    <div class="scroll-area" style="padding:16px;">
+      <form id="vForm">
+        ${sec('Identité','🪪',`
+          ${fs('Type','type',d.identity.type,['Voiture','Moto','Scooter','Tricycle','Camion'])}
+          ${fi('Marque / Modèle','brand',d.identity.brand,'text','placeholder="ex: Toyota Corolla"')}
+          ${fs('État','state',d.identity.state,['Occasion','Neuf'])}
+          ${fi('Immatriculation','immatriculation',d.identity.immatriculation,'text','placeholder="AB-123-CD"')}
+          ${fi('N° Châssis','chassis',d.identity.chassis,'text','placeholder="VIN..."')}
+          ${fi('N° Carte grise','carteGrise',d.identity.carteGrise)}
+          ${fi('Propriétaire','owner',d.identity.owner,'text','placeholder="Nom complet"')}
+          ${fi('Année fabrication','fabrication',d.identity.fabrication,'number','min="1900" max="2030" placeholder="2020"')}
+          ${fi('Mise en service','miseEnService',d.identity.miseEnService,'date')}
+        `)}
+        ${sec('Visite Technique','🔍',`
+          ${fs('Statut','vt_statut',d.visiteTechnique.statut,['Valide','Expiré','Non requis'])}
+          ${fi("Date d'expiration",'vt_validite',d.visiteTechnique.validite,'date')}
+          ${fi('Rappel (jours avant)','vt_rappel',d.visiteTechnique.rappel,'number','min="1" max="365"')}
+        `)}
+        ${sec('Assurance','🛡️',`
+          ${fi("Type d'assurance",'as_type',d.assurance.type,'text','placeholder="Tous risques, tiers..."')}
+          ${fi('Région','as_region',d.assurance.region)}
+          ${fi('Courtier','as_courtier',d.assurance.courtier,'text','placeholder="Nom du courtier"')}
+          ${fi('Date de souscription','as_souscription',d.assurance.souscription,'date')}
+          ${fi("Date d'expiration",'as_validite',d.assurance.validite,'date')}
+          ${fi('Rappel (jours avant)','as_rappel',d.assurance.rappel,'number','min="1" max="365"')}
+        `)}
+        ${sec('Taxe','📑',`
+          ${fi('Type de taxe','tx_type',d.taxe.type,'text','placeholder="Vignette, patente..."')}
+          ${fs('Statut','tx_statut',d.taxe.statut,['Payée','En attente','Expiré'])}
+          ${fi("Date d'expiration",'tx_validite',d.taxe.validite,'date')}
+          ${fi('Rappel (jours avant)','tx_rappel',d.taxe.rappel,'number','min="1" max="365"')}
+        `)}
+        ${sec('Mécanique','🔧',`
+          ${chk('Freins','meca_frein',d.mecanique.frein)}
+          ${chk('Équilibrage des roues','meca_equilibrage',d.mecanique.equilibrage)}
+          ${chk('Filtre à air','meca_filtreAir',d.mecanique.filtreAir)}
+          ${chk('Bougie(s)','meca_bougie',d.mecanique.bougie)}
+          ${chk('Chaîne de traction','meca_chaineTraction',d.mecanique.chaineTraction)}
+          ${chk('Suspensions','meca_suspensions',d.mecanique.suspensions)}
+          ${chk('Éclairage','meca_eclairage',d.mecanique.eclairage)}
+          ${chk('Batterie','meca_batterie',d.mecanique.batterie)}
+        `)}
+        ${sec('Moteur — Vidange','⚙️',`
+          ${fi('Dernière vidange','mo_derniereVidange',d.moteur.derniereVidange,'date')}
+          ${fi('Km à la dernière vidange','mo_kml',d.moteur.kilometrageDernier,'number','min="0"')}
+          ${fi('Km actuel','mo_kma',d.moteur.kilometrageActuel,'number','min="0"')}
+          ${fi('Intervalle vidange (km)','mo_int',d.moteur.intervalleVidange,'number','min="500" step="500"')}
+        `)}
+        <button type="button" data-a="saveVehicle" class="btn-primary" style="margin-bottom:8px;">${isEdit?'💾 Enregistrer':'✅ Ajouter le véhicule'}</button>
+      </form>
+    </div>
+  </div>`;
+}
+
+// ── SCREEN: PROFILE ───────────────────────────────────────
+function renderProfile() {
+  const p = S.profile;
+  const ns = getNotifs();
+  const unread = ns.filter(n=>!n.read).length;
+
+  return `<div class="screen">
+    <div class="app-header" style="background:var(--bg);">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <button data-a="back" class="back-btn">←</button>
+        <div style="font-family:var(--font-h);font-size:19px;font-weight:800;">Profil</div>
+      </div>
+    </div>
+    <div class="scroll-area" style="padding:20px 16px;">
+      <!-- Avatar card -->
+      <div class="card" style="text-align:center;padding:28px 20px;margin-bottom:16px;">
+        <div style="width:76px;height:76px;border-radius:22px;background:linear-gradient(135deg,var(--accent),#1d4ed8);display:flex;align-items:center;justify-content:center;font-family:var(--font-h);font-size:30px;font-weight:800;color:#fff;margin:0 auto 14px;">
+          ${p ? p.name.charAt(0).toUpperCase() : '?'}
+        </div>
+        <div style="font-family:var(--font-h);font-size:20px;font-weight:700;">${p ? p.name : 'Invité'}</div>
+        <div style="font-size:13px;color:var(--text2);margin-top:4px;">${p ? p.email : '—'}</div>
+        ${p?.phone ? `<div style="font-size:12px;color:var(--text3);margin-top:2px;">${p.phone}</div>` : ''}
+        <div style="margin-top:14px;">
+          ${p
+            ? `<span class="badge badge-green">✅ Compte vérifié</span>`
+            : `<button data-a="openLogin" class="btn-primary" style="width:auto;padding:10px 24px;font-size:14px;">Créer mon compte</button>`
+          }
+        </div>
+      </div>
+
+      ${p ? `
+      <div class="card">
+        <div class="sec-title">Modifier</div>
+        <div class="field"><label>Nom</label><input type="text" id="editName" value="${p.name}"/></div>
+        <div class="field"><label>Téléphone</label><input type="tel" id="editPhone" value="${p.phone||''}"/></div>
+        <div class="field" style="margin-bottom:16px;"><label>E-mail</label><input type="email" id="editEmail" value="${p.email}"/></div>
+        <button data-a="saveProfile" class="btn-primary" style="font-size:14px;">Enregistrer</button>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <div class="sec-title" style="margin-bottom:0;">🔔 Notifications</div>
+          ${unread>0?`<span class="badge badge-red">${unread} non lus</span>`:''}
+        </div>
+        <div style="font-size:13px;color:var(--text2);line-height:1.5;margin-bottom:12px;">
+          Les rappels seront envoyés à <b style="color:var(--text);">${p.email}</b>
+        </div>
+        <button data-a="openNotifs" class="btn-ghost" style="width:100%;">Voir les notifications →</button>
+      </div>
+
+      <div style="margin-top:8px;">
+        <button data-a="logout" style="width:100%;padding:14px;background:rgba(239,68,68,.1);color:var(--red);border:1px solid rgba(239,68,68,.2);border-radius:var(--radius);font-size:14px;font-weight:600;cursor:pointer;font-family:var(--font);">
+          Se déconnecter
+        </button>
+      </div>
+      ` : ''}
+    </div>
+  </div>`;
+}
+
+// ── SCREEN: NOTIFICATIONS ─────────────────────────────────
+function renderNotifs() {
+  const ns = getNotifs();
+  const tcol = {danger:'var(--red)', warning:'var(--yellow)', info:'var(--accent2)'};
+
+  return `<div class="screen">
+    <div class="app-header" style="background:var(--bg);">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <button data-a="back" class="back-btn">←</button>
+        <div style="flex:1;font-family:var(--font-h);font-size:19px;font-weight:800;">Notifications</div>
+        ${ns.length?`<button data-a="clearNotifs" class="btn-ghost" style="font-size:11px;padding:6px 10px;color:var(--red);border-color:rgba(239,68,68,.3);">Tout effacer</button>`:''}
+      </div>
+    </div>
+    <div class="scroll-area" style="padding:16px;">
+      ${ns.length===0 ? `<div class="empty anim-up"><div class="empty-icon">🔔</div><h3>Aucune notification</h3><p>Les rappels apparaîtront ici automatiquement selon les dates configurées sur vos véhicules.</p></div>`
+      : ns.map(n=>`
+        <div data-a="markRead" data-nid="${n.id}" class="notif-item ${n.read?'read':''}" style="border-color:${tcol[n.type]||'var(--text3)'};">
+          <div style="display:flex;gap:10px;align-items:flex-start;">
+            <span style="font-size:15px;">${n.type==='danger'?'🔴':n.type==='warning'?'🟡':'🔵'}</span>
+            <div style="flex:1;">
+              <div style="font-size:11px;color:var(--text3);margin-bottom:2px;">${n.vName}</div>
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+                <div style="font-size:14px;font-weight:600;">${n.title}</div>
+                ${!n.read?`<div style="width:7px;height:7px;border-radius:50%;background:var(--accent);flex-shrink:0;margin-top:4px;"></div>`:''}
+              </div>
+              <div style="font-size:13px;color:var(--text2);margin-top:2px;">${n.body}</div>
+              <div style="font-size:11px;color:var(--text3);margin-top:6px;">${new Date(n.date).toLocaleString('fr-FR')}</div>
+            </div>
+          </div>
+        </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+// ── NOTIF ENGINE ──────────────────────────────────────────
+function genNotifs() {
+  S.vehicles.forEach(v => {
+    const nm = v.identity.brand || v.identity.type;
+    const cs = [
+      {t:'Visite technique', d:daysUntil(v.visiteTechnique.validite), r:v.visiteTechnique.rappel},
+      {t:'Assurance',        d:daysUntil(v.assurance.validite),       r:v.assurance.rappel},
+      {t:'Taxe',             d:daysUntil(v.taxe.validite),            r:v.taxe.rappel},
+    ];
+    cs.forEach(c => {
+      if (c.d===null) return;
+      const ty = c.d<0?'danger':c.d<=7?'warning':'info';
+      if (c.d <= c.r) pushNotif(ty, c.t, c.d<0?`Expirée depuis ${Math.abs(c.d)}j`:`Expire dans ${c.d}j (${fmt(null)})`, nm);
+    });
+    const km = v.moteur;
+    if (km.intervalleVidange) {
+      const left = km.kilometrageDernier + km.intervalleVidange - km.kilometrageActuel;
+      if (left <= 500) pushNotif(left<0?'danger':'warning', 'Vidange moteur', left<0?`Dépassée de ${Math.abs(left).toLocaleString('fr-FR')} km`:`${left.toLocaleString('fr-FR')} km restants`, nm);
+    }
+  });
+}
+
+// ── AUTH ──────────────────────────────────────────────────
+function handleLoginSubmit() {
+  const form = document.getElementById('app');
+  const email = form.querySelector('[name=email]')?.value.trim();
+  if (!email) { toast('Veuillez saisir un e-mail'); return; }
+  const name  = form.querySelector('[name=name]')?.value.trim() || '';
+  const phone = form.querySelector('[name=phone]')?.value.trim() || '';
+  S.otp = String(Math.floor(1000+Math.random()*9000));
+  S.loginEmail = email;
+  S._pendingProfile = { name, phone, email, verified:false };
+  S.screen = 'otp';
+  render();
+  setTimeout(()=>toast(`🔑 Code démo : ${S.otp}`), 500);
+}
+
+function handleVerifyOTP() {
+  const code = [0,1,2,3].map(i=>document.getElementById('otp'+i)?.value||'').join('');
+  if (code.length<4) { toast('Entrez les 4 chiffres'); return; }
+  if (code !== S.otp) { toast('❌ Code incorrect'); return; }
+  const p = {...S._pendingProfile, verified:true};
+  setProfile(p);
+  S.profile = p;
+  S.otp = null; S._pendingProfile = null;
+  pushNotif('info','Compte activé !',`Bienvenue ${p.name||''}! Votre compte est vérifié.`,'CarnetAuto');
+  S.screen = 'list';
+  toast('✅ Compte vérifié !');
+  render();
+}
+
+// ── FORM SAVE ─────────────────────────────────────────────
+function saveVehicle() {
+  const f = document.getElementById('vForm');
+  if (!f) return;
+  const g = n => f.querySelector(`[name="${n}"]`);
+  const v = n => g(n)?.value || '';
+  const n = n => parseInt(g(n)?.value)||0;
+  const c = n => g(n)?.checked||false;
+  const d = S.formData;
+
+  d.identity.type=v('type'); d.identity.brand=v('brand'); d.identity.state=v('state');
+  d.identity.immatriculation=v('immatriculation'); d.identity.chassis=v('chassis');
+  d.identity.carteGrise=v('carteGrise'); d.identity.owner=v('owner');
+  d.identity.fabrication=v('fabrication'); d.identity.miseEnService=v('miseEnService');
+  d.visiteTechnique.statut=v('vt_statut'); d.visiteTechnique.validite=v('vt_validite'); d.visiteTechnique.rappel=n('vt_rappel');
+  d.assurance.type=v('as_type'); d.assurance.region=v('as_region'); d.assurance.courtier=v('as_courtier');
+  d.assurance.souscription=v('as_souscription'); d.assurance.validite=v('as_validite'); d.assurance.rappel=n('as_rappel');
+  d.taxe.type=v('tx_type'); d.taxe.statut=v('tx_statut'); d.taxe.validite=v('tx_validite'); d.taxe.rappel=n('tx_rappel');
+  d.mecanique.frein=c('meca_frein'); d.mecanique.equilibrage=c('meca_equilibrage');
+  d.mecanique.filtreAir=c('meca_filtreAir'); d.mecanique.bougie=c('meca_bougie');
+  d.mecanique.chaineTraction=c('meca_chaineTraction'); d.mecanique.suspensions=c('meca_suspensions');
+  d.mecanique.eclairage=c('meca_eclairage'); d.mecanique.batterie=c('meca_batterie');
+  d.moteur.derniereVidange=v('mo_derniereVidange'); d.moteur.kilometrageDernier=n('mo_kml');
+  d.moteur.kilometrageActuel=n('mo_kma'); d.moteur.intervalleVidange=n('mo_int')||6000;
+
+  if (S.isEdit) {
+    const idx = S.vehicles.findIndex(x=>x.id===d.id);
+    if (idx>=0) S.vehicles[idx]=d;
+  } else {
+    S.vehicles.push(d);
+    S.currentId = d.id;
+  }
+  setVehicles(S.vehicles);
+  toast(S.isEdit?'✅ Modifié':'✅ Véhicule ajouté');
+  S.screen='detail'; S.activeTab='identite'; render();
+}
+
+// ── EVENTS ────────────────────────────────────────────────
+function bindEvents() {
+  const app = document.getElementById('app');
+  app.onclick = handleClick;
+  app.oninput = handleInput;
+}
+
+function handleClick(e) {
+  const el = e.target.closest('[data-a]');
+  if (!el) return;
+  const a = el.dataset.a;
+
+  // Onboarding
+  if (a==='nextOnboard')  { if(S.onboardStep<2){S.onboardStep++;render();}else{localStorage.setItem(K.onboard,'1');S.screen='login';render();} return; }
+  if (a==='skipOnboard')  { localStorage.setItem(K.onboard,'1'); S.screen='list'; render(); return; }
+
+  // Auth
+  if (a==='openLogin')    { S.screen='login';  render(); return; }
+  if (a==='submitLogin')  { handleLoginSubmit(); return; }
+  if (a==='verifyOTP')    { handleVerifyOTP();   return; }
+  if (a==='resendOTP')    { S.otp=String(Math.floor(1000+Math.random()*9000)); render(); toast(`Nouveau code : ${S.otp}`); return; }
+
+  // Nav
+  if (a==='openAdd')      { S.formData=newVehicle(); S.isEdit=false; S.screen='form'; render(); return; }
+  if (a==='openDetail')   { S.currentId=el.dataset.id; S.activeTab='identite'; S.screen='detail'; render(); return; }
+  if (a==='editVehicle')  { S.formData=JSON.parse(JSON.stringify(S.vehicles.find(x=>x.id===S.currentId))); S.isEdit=true; S.screen='form'; render(); return; }
+  if (a==='openProfile')  { S.screen='profile';  render(); return; }
+  if (a==='openNotifs')   { S.screen='notifs';   render(); return; }
+
+  if (a==='back') {
+    const prev = {detail:'list',form:S.currentId?'detail':'list',profile:'list',notifs:'list',login:'list',otp:'login'}[S.screen]||'list';
+    S.screen=prev; render(); return;
+  }
+
+  if (a==='tab')          { S.activeTab=el.dataset.tab; render(); return; }
+  if (a==='saveVehicle')  { saveVehicle(); return; }
+
+  if (a==='deleteVehicle') {
+    if (confirm2('Supprimer ce véhicule ?')) {
+      S.vehicles=S.vehicles.filter(x=>x.id!==S.currentId);
+      setVehicles(S.vehicles); S.screen='list'; toast('Véhicule supprimé'); render();
+    }
+    return;
+  }
+
+  if (a==='toggleMeca') {
+    const v = S.vehicles.find(x=>x.id===el.dataset.vid);
+    if (v) { v.mecanique[el.dataset.key]=!v.mecanique[el.dataset.key]; setVehicles(S.vehicles); render(); }
+    return;
+  }
+
+  if (a==='saveProfile') {
+    const p = S.profile;
+    if (p) {
+      p.name  = document.getElementById('editName')?.value||p.name;
+      p.phone = document.getElementById('editPhone')?.value||p.phone;
+      p.email = document.getElementById('editEmail')?.value||p.email;
+      setProfile(p); S.profile=p; toast('Profil mis à jour'); render();
+    }
+    return;
+  }
+
+  if (a==='logout') {
+    if (confirm2('Se déconnecter ?')) { S.profile=null; S.screen='list'; toast('Déconnecté'); render(); }
+    return;
+  }
+
+  if (a==='markRead') {
+    const ns=getNotifs(), n=ns.find(x=>x.id===el.dataset.nid);
+    if (n) { n.read=true; setNotifs(ns); render(); }
+    return;
+  }
+  if (a==='clearNotifs') {
+    if (confirm2('Effacer toutes les notifications ?')) { setNotifs([]); toast('Notifications effacées'); render(); }
+    return;
+  }
+}
+
+function handleInput(e) {
+  if (e.target.id==='kmSlider') {
+    const km = parseInt(e.target.value);
+    const v = S.vehicles.find(x=>x.id===e.target.dataset.vid);
+    if (!v) return;
+    v.moteur.kilometrageActuel = km;
+    setVehicles(S.vehicles);
+
+    const left = v.moteur.kilometrageDernier + v.moteur.intervalleVidange - km;
+    const pct = Math.min(100,Math.max(0,(km-v.moteur.kilometrageDernier)/v.moteur.intervalleVidange*100));
+    const vc = pct>=90?'var(--red)':pct>=70?'var(--yellow)':'var(--green)';
+
+    const kvEl = document.getElementById('kmVal');
+    const bar  = document.getElementById('vidBar');
+    const sts  = document.getElementById('vidStatus');
+    if (kvEl) kvEl.textContent = km.toLocaleString('fr-FR')+' km';
+    if (bar)  { bar.style.width=pct+'%'; bar.style.background=vc; }
+    if (sts) {
+      sts.style.background = left<=0?'rgba(239,68,68,.1)':left<=1000?'rgba(245,158,11,.1)':'rgba(34,197,94,.1)';
+      sts.style.borderColor= left<=0?'rgba(239,68,68,.25)':left<=1000?'rgba(245,158,11,.25)':'rgba(34,197,94,.25)';
+      sts.innerHTML = `<div style="font-weight:700;font-size:14px;color:${left<=0?'var(--red)':left<=1000?'var(--yellow)':'var(--green)'};">${left<=0?'⛔ Vidange dépassée de '+Math.abs(left).toLocaleString('fr-FR')+' km':(left<=1000?'⚠️':'✅')+' Prochaine dans <b>'+left.toLocaleString('fr-FR')+' km</b>'}</div>`;
+    }
+  }
+}
+
+// ── PWA BOOT ─────────────────────────────────────────────
+(function() {
+  // Manifest
+  const icons192='iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAYAAABS3GwHAAAD2UlEQVR4nO3TyUKPURwA0F5EmQpRMoR4B5VIhkQSSWkiDRJPKfPQZB6K7bW4i9//fmvLsziPcOrOPPubTj/9E5ZDx/J26nhSsbSdTi1tZY8rFrfSycXfYSGcmP9Vmgvtcz9T+6Mas9nx2R/Zw9KxB99LM+Ho9LfSVHZk6ms2WWMia5v4kt0vHR7/HMZC69in1HqvYjRrGd1MLXcrRjbToZGNcKd08PZ6GA7Nw2up+VbF0Fo6MLSa3awYXE37Bz+GG2Hf9Q+lgdA08D41XavRnzX2v8uulvZeeVu6HPZcelPqy3b3vc4u1ujNdvW+yi6Udp5/GXpCQ8+L1HCuojur715J9V0VnStpR+fzcDbUCSCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAII8D8D/ANodgzdEl6s0wAAAABJRU5ErkJggg==';
+  const manifest = JSON.stringify({name:'CarnetAuto',short_name:'CarnetAuto',description:'Carnet de santé véhicule',start_url:'.',display:'standalone',background_color:'#0a0f1e',theme_color:'#0a0f1e',orientation:'portrait',icons:[{src:'data:image/png;base64,'+icons192,sizes:'192x192',type:'image/png'}]});
+  const mBlob = new Blob([manifest],{type:'application/json'});
+  const mUrl  = URL.createObjectURL(mBlob);
+  const lk = document.createElement('link'); lk.rel='manifest'; lk.href=mUrl; document.head.appendChild(lk);
+  document.getElementById('appleIcon').href='data:image/png;base64,'+icons192;
+
+  // Install banner
+  let dp;
+  window.addEventListener('beforeinstallprompt', e=>{e.preventDefault();dp=e;document.getElementById('installBanner').style.display='flex';});
+  document.getElementById('installBtn')?.addEventListener('click',async()=>{if(dp){dp.prompt();await dp.userChoice;dp=null;document.getElementById('installBanner').style.display='none';}});
+  document.getElementById('dismissBtn')?.addEventListener('click',()=>{document.getElementById('installBanner').style.display='none';});
+
+  // Service worker
+  const swCode = document.getElementById('swCode').textContent;
+  if ('serviceWorker' in navigator) {
+    const swBlob = new Blob([swCode],{type:'text/javascript'});
+    navigator.serviceWorker.register(URL.createObjectURL(swBlob),{scope:'./'}).catch(()=>{});
+  }
+})();
+
+// ── INIT ─────────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', () => {
+  if (!localStorage.getItem(K.onboard)) {
+    S.screen='onboarding'; S.onboardStep=0;
+  }
+  render();
+});
+</script>
+</body>
+</html>
